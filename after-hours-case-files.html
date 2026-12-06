@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Case Files · After Hours | The Unraveled Review</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#181714;color:#f5ead5;font:17px Georgia,serif;color-scheme:dark}main{max-width:1440px;margin:auto;padding:clamp(12px,2.5vw,32px)}header{text-align:center;border-block:3px double #945567;padding:16px 0;margin-bottom:16px}header p{font:bold .72rem system-ui;letter-spacing:.18em;color:#e3a6b3;margin:0}h1{font-size:clamp(2rem,5vw,4rem);margin:.14em 0}h2{font-size:clamp(1.5rem,3vw,2.25rem);margin:.65em 0 .15em}p{margin:.45em 0 1em}nav,.controls,#clues{display:flex;gap:8px;flex-wrap:wrap;align-items:center}button{font:inherit;cursor:pointer}button:focus-visible{outline:3px solid #9fe0ea;outline-offset:3px}nav button,.controls button{background:#302621;border:1px solid #a97a67;color:#f5ead5;border-radius:5px;padding:8px 11px}nav button[aria-pressed=true]{background:#81384b;border-color:#e8a7b7}button:disabled{opacity:.55;cursor:default}#clues{list-style:none;padding:0}#clues li{border:1px solid #8c785d;border-radius:20px;padding:5px 10px;background:#302621}#clues li.found{background:#334632;color:#ebffcd;text-decoration:line-through}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}.pair.single{display:block;max-width:1100px;margin:auto}.pair.stacked{grid-template-columns:1fr;max-width:1050px;margin:auto}figure{margin:0;min-width:0}figcaption{font:600 .78rem system-ui;letter-spacing:.11em;text-transform:uppercase;padding:7px 0}.photo{position:relative;aspect-ratio:3/2;border:1px solid #b29776;border-radius:5px;overflow:hidden;background:#292118;isolation:isolate}.photo img{width:100%;height:100%;display:block;position:absolute;inset:0;pointer-events:none}.hotspot{position:absolute;z-index:1;transform:translate(-50%,-50%);border:2px solid transparent;border-radius:50%;background:transparent;padding:0}.hotspot.found{border-color:#daf6ac;box-shadow:0 0 0 2px #253221;background:#b4e58433}.hotspot.hinted{border:3px dashed #ffe49c;background:#ffe49c37}.controls{margin-top:13px}#status{min-height:2.5em;font-weight:bold} [hidden]{display:none!important}
+@media(max-width:550px){.pair{gap:5px}figcaption{font-size:.65rem}}
+.detail{position:absolute;transform:translate(-50%,-50%);pointer-events:none;box-shadow:0 0 1px #111}.detail.dot{width:.58%;height:.8%;border-radius:50%}.detail.line{width:1.35%;height:.28%;border-radius:1px;transform:translate(-50%,-50%) rotate(-14deg)}#nav{margin-top:9px}</style>
+<main>
+<header><p>THE UNRAVELED REVIEW · MYSTERY ARCADE</p><h1>The Case Files · After Hours</h1></header>
+<nav aria-label="Game mode"><button id="hiddenMode" type="button">Hidden Objects</button><button id="spotMode" type="button">Spot the Difference</button></nav><nav id="nav" aria-label="Choose a scene"></nav>
+<h2 id="title"></h2><p id="instructions"></p><ul id="clues" aria-label="Objects to find" hidden></ul>
+<div class="pair" id="pair"></div>
+<div class="controls"><button id="hint" type="button">Show a hint</button><button id="restart" type="button">Restart scene</button><button id="view" type="button" aria-pressed="false">Larger images</button></div>
+<p id="status" role="status"></p>
+</main>
+<script>
+const rooms=[{"name":"The Lost Property Office","short":"Lost Property","description":"A night train waits outside a richly cluttered lost-property office.","image":"assets/case-files/lost-property.webp","objects":[["Hairbrush on the shelf",43,48.5,6,5],["Blue magnifier on the windowsill",76.6,51.1,4,4],["Clasp on the hat box",36.2,45,4,5],["Loose brass coin nearest the counter edge",50.8,81.3,4,4],["Eyelet on the paper luggage tag",83.6,86,4,4],["Teddy bear’s bow",38.2,16.5,5,5],["Whistle beside the luggage tag",71,85,8,7],["Camera lens above the leather bag",12.5,24,5,6]],"differences":[["A pinhead appears on the teddy bear’s bow",38.2,16.5,4,5,"dot","#c6a45f"],["The tiny luggage tag eyelet changes tone",83.6,86.1,4,5,"filter","brightness(1.52)"],["A fine nick appears beside the satchel clasp",87,74.1,4,5,"line","#d8a377"],["The pencil gets a narrow extra marking",64,78.05,4,4,"line","#865038"],["A tack appears in the drawer label",35,56.8,4,5,"dot","#4c3021"],["The whistle has a small reflection",70.7,82.9,4,5,"filter","brightness(1.45)"]]},{"name":"The Newsroom Break-In","short":"Newsroom","description":"A night editor’s desk in a rain-soaked newsroom, with newspaper stacks, a telephone and a typewriter.","objects":[["Coat button just below the lapel",39.1,54,4,6],["Glass ashtray",23,66,11,7],["Lamp’s pull chain",88.4,40.5,3,12],["Brass inkwell",32.4,61,5.4,7],["Bridge photograph",78,10,8,9],["Loose loop of red thread",29,84.2,7,4],["Filing cabinet label in the middle drawer",60.8,44.5,4,4]],"differences":[["A tiny tack appears on the bridge photograph",80.4,10.0,4,5,"dot","#a53126"],["The filing label brightens",60.9,44.6,4,5,"filter","brightness(1.45)"],["An index mark appears on the notebook label",29.7,70.3,5,5,"line","#312b25"],["A small mark appears beside the rotary dial",23.1,55.2,4.5,5,"line","#bdb293"],["The cup’s narrow rim takes on a cooler tone",61.3,56.4,7,5,"filter","hue-rotate(140deg)"]],"image":"assets/case-files/newsroom.webp"},{"name":"The Gallery After Closing","short":"Gallery","description":"An antique gallery with brass-framed artwork, glass display cases and a shadowed archway.","objects":[["Clasp on the red jewelry box",84,85,5,6],["Chain end below the pocket watch",71,86,4,7],["Globe in the passage",81.3,36,5,7],["Bird on the folding fan",19.2,52.7,5,6],["Wreath held by the brass figure",60,33,4.5,6],["Gold planter on the central cabinet",65.7,47.5,5,7],["Empty velvet inside the jewelry box",86.5,82,6,5]],"differences":[["A maker’s mark appears on the fan’s pivot",17.2,64.9,4,5,"dot","#6a2b22"],["A small seam appears on the middle book spine",51.9,47,4,5,"line","#c29967"],["The clasp on the jewelry box gets paler",84.5,85,5,6,"filter","saturate(.25) brightness(1.23)"],["One butterfly wing gets a pale spot",56.8,21.1,4,5,"dot","#dfbc8b"],["A museum inventory mark appears near the shell",94.2,35.2,4,5,"line","#d9c09a"]],"image":"assets/case-files/gallery.webp"},{"name":"The Lighthouse Logbook","short":"Lighthouse","description":"A fictional lighthouse keeper sits in a warm cabin overlooking a stormy sea.","objects":[["Tiny seashell among the books",9.5,22,5,5],["Kettle handle above the stove",26.5,34.5,5,6],["Bell pull below the brass bell",46.5,24.5,3.5,13],["Lighthouse lantern across the water",94.2,27.1,4,5],["Small brass button low on the coat",40.2,61.5,4,5],["Coat hook just right of the raincoat",64.2,32.5,4,5],["Coral ornament beside the lantern",3,51,6,7]],"differences":[["A pin appears in the nautical chart",59.3,79.5,5,5,"dot","#a73926"],["A fine mark appears on the telescope grip",89.1,55.6,5,5,"line","#ceb289"],["The brass coat button looks more silvery",40.2,61.5,4,5,"filter","saturate(.15) brightness(1.24)"],["The distant lighthouse lamp cools in color",94.3,27.1,4,5,"filter","hue-rotate(110deg)"],["A stitch appears near the front corner of the logbook",32.7,93.6,5,5,"line","#b58c47"]],"image":"assets/case-files/lighthouse.webp"}];
+let hiddenMode=true;
+const el=id=>document.getElementById(id);
+const pair=el('pair'), clues=el('clues'), nav=el('nav');
+let active=0, found=new Set(), markers=[], items=[], hintTimer, enlarged=false;
+function setMode(hidden){
+ hiddenMode=hidden;
+ pair.classList.toggle('single',hidden);
+ pair.classList.toggle('stacked',!hidden&&enlarged);
+ el('view').hidden=hidden;
+ clues.hidden=!hidden;
+ el('hiddenMode').setAttribute('aria-pressed',hidden);
+ el('spotMode').setAttribute('aria-pressed',!hidden);
+ el('instructions').textContent=hidden
+  ? 'Search the scene for the listed details. Some are easy to miss among the clutter.'
+  : 'Compare the scenes for small changes. Tap a changed detail in either image.';
+ render(active);
+}
+el('hiddenMode').onclick=()=>setMode(true);
+el('spotMode').onclick=()=>setMode(false);
+rooms.forEach((room,index)=>{
+ const button=document.createElement('button');button.type='button';button.textContent=room.short;
+ button.onclick=()=>render(index);nav.append(button);
+});
+function progress(message=''){
+ const total=items.length;
+ el('hint').disabled=found.size===total;
+ const label=hiddenMode?'objects':'differences';
+ el('status').textContent=found.size===total
+  ? 'Case closed! You found all '+total+' '+label+'.'
+  : (message?message+' ':'')+found.size+' of '+total+' '+label+' found.';
+}
+function render(index){
+ clearTimeout(hintTimer);
+ active=index;found=new Set();
+ const room=rooms[index];
+ items=hiddenMode?room.objects:room.differences;
+ markers=items.map(()=>[]);
+ el('title').textContent=room.name;
+ Array.from(nav.children).forEach((button,i)=>button.setAttribute('aria-pressed',i===index));
+ clues.replaceChildren();pair.replaceChildren();
+ if(hiddenMode)for(const [label] of items){
+  const li=document.createElement('li');li.textContent=label;clues.append(li);
+ }
+ for(let side=0;side<(hiddenMode?1:2);side++){
+  const figure=document.createElement('figure');
+  if(!hiddenMode){
+   const caption=document.createElement('figcaption');caption.textContent=side?'Evidence photo B':'Evidence photo A';figure.append(caption);
+  }
+  const photo=document.createElement('div');photo.className='photo';
+  const base=document.createElement('img');base.src=room.image;base.alt=room.description;photo.append(base);
+  if(side===1)for(const [,x,y,,,kind,value] of items){
+   if(kind==='filter'){
+    const layer=document.createElement('img');
+    layer.src=room.image;layer.alt='';layer.setAttribute('aria-hidden','true');
+    layer.style.clipPath='ellipse(1.05% 1.05% at '+x+'% '+y+'%)';
+    layer.style.filter=value;photo.append(layer);
+   }else{
+    const mark=document.createElement('span');mark.className='detail '+kind;
+    mark.setAttribute('aria-hidden','true');
+    Object.assign(mark.style,{left:x+'%',top:y+'%',background:value});
+    photo.append(mark);
+   }
+  }
+  items.forEach(([label,x,y,w,h],i)=>{
+   const button=document.createElement('button');button.type='button';button.className='hotspot';
+   const aria=hiddenMode?label:'Compare area '+(i+1);
+   button.setAttribute('aria-label',aria);
+   Object.assign(button.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
+   button.onclick=()=>select(i,label);
+   markers[i].push(button);photo.append(button);
+  });
+  photo.onclick=event=>{if(event.target===photo&&found.size!==items.length)progress(hiddenMode?'Keep looking.':'No change there.');};
+  figure.append(photo);pair.append(figure);
+ }
+ progress();
+}
+function select(index,label){
+ if(found.has(index))return;
+ found.add(index);
+ for(const marker of markers[index]){
+  marker.classList.remove('hinted');marker.classList.add('found');
+  marker.setAttribute('aria-label',label+', found');
+ }
+ if(hiddenMode)clues.children[index].classList.add('found');
+ progress(hiddenMode?'Found '+label.toLowerCase()+'.':label+'.');
+}
+el('hint').onclick=()=>{
+ clearTimeout(hintTimer);
+ for(const button of pair.querySelectorAll('.hinted'))button.classList.remove('hinted');
+ const index=items.findIndex((_,i)=>!found.has(i));
+ if(index<0)return;
+ for(const marker of markers[index])marker.classList.add('hinted');
+ progress('Look inside the highlighted area.');
+ hintTimer=setTimeout(()=>markers[index].forEach(marker=>marker.classList.remove('hinted')),4500);
+};
+el('restart').onclick=()=>render(active);
+el('view').onclick=()=>{
+ enlarged=!enlarged;pair.classList.toggle('stacked',enlarged);
+ el('view').setAttribute('aria-pressed',enlarged);el('view').textContent=enlarged?'Side by side':'Larger images';
+};
+setMode(true);
+</script>
+</html>
