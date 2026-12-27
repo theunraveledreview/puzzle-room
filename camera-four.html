@@ -102,7 +102,7 @@ function track(n){if(window.gtag)gtag('event',n)}
 $('start').onclick=()=>{if(state==='study'){msg('Is anything different from the original?');next()}else begin()};
 function answer(says){if(state!=='play'||peeking)return;const right=says===!!current;
  const why=current?ANOMALIES[current]:'Nothing had changed.';
- if(right){score++;tone(520)}else{strikes++;tone(110)}
+ if(right){score++;tone(520)}else{strikes++;tone(220)}
  const res=(right?'Correct. ':'Wrong. ')+why;
  if(score>=8){state='end';msg(res+' You stopped the recording. The last frame shows your chair, empty. You made it out before midnight.');$('start').textContent='Watch again';track('camera4_win');show();return}
  if(strikes>=3){state='end';msg(res+' The tape keeps rolling. Camera Four now shows someone at a desk, watching a screen. It is you.');$('start').textContent='Try again';show();return}
@@ -111,8 +111,15 @@ $('ok').onclick=()=>answer(false);$('bad').onclick=()=>answer(true);
 $('peek').onclick=()=>{if(!peeks||peeking||state!=='play')return;peeks--;peeking=true;show();$('ok').disabled=$('bad').disabled=true;setTimeout(()=>{peeking=false;$('ok').disabled=$('bad').disabled=false;show()},4000)};
 $('plain').onchange=()=>{document.body.classList.toggle('plain',$('plain').checked);draw()};
 let audio=null,hum=null;
-function tone(f){if(!hum)return;const o=audio.createOscillator(),v=audio.createGain();o.frequency.value=f;v.gain.value=.08;o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.25)}
-$('sound').onclick=()=>{if(hum){hum.stop();hum=null}else{audio=audio||new AudioContext();audio.resume();hum=audio.createOscillator();const v=audio.createGain();hum.type='sawtooth';hum.frequency.value=58;v.gain.value=.015;hum.connect(v).connect(audio.destination);hum.start()}
+function tone(f){if(!hum)return;const o=audio.createOscillator(),v=audio.createGain();o.type='square';o.frequency.value=f;v.gain.value=.15;o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.35)}
+function startHum(){audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume();
+ // Tape static plus a mid-pitched drone that small speakers can play.
+ const out=audio.createGain();out.connect(audio.destination);
+ const buf=audio.createBuffer(1,audio.sampleRate*2,audio.sampleRate),d=buf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+ const n=audio.createBufferSource();n.buffer=buf;n.loop=true;const nv=audio.createGain();nv.gain.value=.05;const lp=audio.createBiquadFilter();lp.type='lowpass';lp.frequency.value=2500;n.connect(lp).connect(nv).connect(out);n.start();
+ const o=[220,233].map(f=>{const x=audio.createOscillator(),v=audio.createGain();x.type='sawtooth';x.frequency.value=f;v.gain.value=.04;x.connect(v).connect(out);x.start();return x});
+ return{stop(){n.stop();o.forEach(x=>x.stop());out.disconnect()}}}
+$('sound').onclick=()=>{if(hum){hum.stop();hum=null}else{hum=startHum();tone(520)}
  $('sound').textContent='Sound: '+(hum?'On':'Off');$('sound').setAttribute('aria-pressed',!!hum)};
 msg('You have the night shift. Camera Four watches an empty house. Watch each tape and report anything that changed. Clear 8 before your third mistake.');
 show();
