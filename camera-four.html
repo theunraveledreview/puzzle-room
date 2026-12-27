@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Camera Four · The Unraveled Review</title>
+<!-- Owner opt-out: open any page with ?notrack=1 to stop counting this browser (?notrack=0 undoes it) -->
+<script>try{var m=location.search.match(/[?&]notrack=([01])/);if(m){m[1]==='1'?localStorage.setItem('ur-notrack','1'):localStorage.removeItem('ur-notrack');addEventListener('DOMContentLoaded',function(){var n=document.createElement('p');n.textContent=m[1]==='1'?'Your visits from this browser are no longer counted.':'Your visits from this browser are counted again.';n.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;margin:0;padding:14px;text-align:center;background:#842d43;color:#fff;border-radius:8px;font:16px Georgia,serif';document.body.appendChild(n)})}if(localStorage.getItem('ur-notrack'))window['ga-disable-G-FM31FSY80T']=true}catch(e){}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-FM31FSY80T"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-FM31FSY80T');</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#121416;color:#d8d2c4;font:16px/1.5 Georgia,serif}main{max-width:760px;margin:auto;padding:14px;text-align:center}a{color:#e7a3ad}nav a{display:inline-block;margin:6px 10px}
+h1{font:bold clamp(30px,8vw,52px) 'Courier New',monospace;letter-spacing:.12em;margin:6px 0;color:#eee;text-shadow:2px 0 #a3324a,-2px 0 #2f7f8a}
+.tv{position:relative;background:#000;border:10px solid #2b2724;border-radius:18px;overflow:hidden}canvas{display:block;width:100%;height:auto}
+.tv:after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(#0000 0 2px,#0004 2px 3px),radial-gradient(#0000 55%,#000b)}
+body.plain .tv:after{display:none}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}button{font:bold 16px 'Courier New',monospace;min-height:48px;padding:10px 16px;border-radius:6px;border:1px solid #8d857a;background:#24211f;color:#eee;cursor:pointer}
+button.big{flex:1;min-width:150px}button#bad{background:#6b1f2a}button:focus-visible{outline:3px solid #e7a3ad}button:disabled{opacity:.4;cursor:default}
+#msg{min-height:72px}.hud{font-family:'Courier New',monospace;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}label{margin:0 8px;font-size:14px}
+</style></head><body><main>
+<nav><a href="https://sites.google.com/view/the-unraveled-review/home">← Home</a><a href="index.html">Puzzle Room</a></nav>
+<small>UNRAVELED ORIGINALS · FICTIONAL ANALOG HORROR</small>
+<h1>CAMERA FOUR</h1>
+<div class="hud"><span>TAPES CLEARED <b id="score">0</b>/8</span><span>MISTAKES <b id="strikes">0</b>/3</span></div>
+<div class="tv"><canvas id="c" width="640" height="420" role="img" aria-label="Grainy security camera view of a living room at night"></canvas></div>
+<p id="msg" aria-live="polite"></p>
+<div class="row"><button class="big" id="start">Play the first tape</button><button class="big" id="ok" hidden>Nothing changed</button><button class="big" id="bad" hidden>Something is wrong</button></div>
+<div class="row"><button id="peek" hidden>Rewind to the original (<span id="peeks">2</span>)</button><button id="sound" aria-pressed="false">Sound: Off</button></div>
+<label><input type="checkbox" id="plain"> Turn off scanlines and static</label>
+<p style="font-size:14px">Unsettling, with no jump scares, flashing or gore. Sound is optional.</p>
+</main>
+<p id="privacy-note" style="margin:24px 0 0;padding:12px 16px;text-align:center;font:13px/1.5 Georgia,serif;color:#533a32">This site uses Google Analytics, which uses cookies to count visits and see which pages people use. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses this data</a></p>
+<script>
+const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
+// Each anomaly is one visible change to the room.
+const ANOMALIES={
+ window:'Someone was standing outside the window.',
+ door:'The closet door was open.',
+ clock:'The clock had no hands.',
+ portrait:'The family portrait was missing a person.',
+ extra:'There was one more person in the portrait.',
+ chair:'The rocking chair had turned around.',
+ lamp:'The lamp had gone dark.',
+ phone:'The phone was off the hook.',
+ tv:'The television was showing someone standing.',
+ moon:'There were two moons.',
+ frame:'The landscape picture was upside down.',
+ shadow:'A shadow was on the floor with nobody to cast it.',
+ eyes:'Two eyes were watching from under the sofa.',
+ date:'The calendar said a different day.',
+ cushion:'A sofa cushion was gone.',
+ words:'Writing had appeared on the wall.'};
+function R(x,y,w,h,col){g.fillStyle=col;g.fillRect(x,y,w,h)}
+function E(x,y,rx,ry,col){g.fillStyle=col;g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);g.fill()}
+function T(s,x,y,size,col){g.fillStyle=col;g.font='bold '+size+'px Courier New,monospace';g.fillText(s,x,y)}
+function person(x,y,s,col){E(x,y,9*s,11*s,col);R(x-12*s,y+10*s,24*s,38*s,col)}
+function room(a,stamp){
+ R(0,0,640,300,'#4b4a40');for(let x=20;x<640;x+=40)R(x,0,3,300,'#454439');R(0,300,640,120,'#2f261f');for(let y=318;y<420;y+=24)R(0,y,640,2,'#241d18');
+ // window
+ R(40,60,130,130,'#8d857a');R(48,68,114,114,'#101a2a');E(135,98,13,13,'#d9d8c0');if(a==='moon')E(80,95,13,13,'#d9d8c0');
+ if(a==='window'){person(78,126,1.4,'#000');E(74,124,2.5,2,'#eee');E(83,124,2.5,2,'#eee')}R(103,68,4,114,'#8d857a');R(48,123,114,4,'#8d857a');
+ // closet door
+ R(520,80,90,220,'#5a4334');if(a==='door'){R(520,80,42,220,'#050404');E(546,160,3,2,'#ddd')}else R(530,92,70,196,'#66503f');E(597,195,5,5,'#c2a45a');
+ // clock
+ E(230,70,30,30,'#c9c0a8');E(230,70,3,3,'#111');if(a!=='clock'){g.strokeStyle='#111';g.lineWidth=4;g.beginPath();g.moveTo(230,48);g.lineTo(230,70);g.lineTo(248,78);g.stroke()}
+ // family portrait
+ R(280,50,110,80,'#8a6d3b');R(288,58,94,64,'#b7ad92');const n=a==='portrait'?2:a==='extra'?4:3;for(let i=0;i<n;i++)person(304+i*21,79,.8,'#3a332c');
+ // landscape
+ R(420,60,70,55,'#8a6d3b');R(426,66,58,43,'#8aa0a8');const flip=a==='frame';R(426,flip?66:92,58,17,'#41573c');E(468,flip?94:80,7,7,'#e6c766');
+ // calendar
+ R(196,130,48,54,'#d8d2c4');R(196,130,48,13,'#8b2c3c');T('OCT',208,141,11,'#fff');T(a==='date'?'31':'17',207,172,26,'#222');
+ // sofa
+ R(130,215,250,60,'#5d3a3f');R(120,250,270,55,'#6e444a');R(120,235,28,75,'#7a4b52');R(362,235,28,75,'#7a4b52');R(138,305,10,18,'#1a1210');R(362,305,10,18,'#1a1210');
+ R(150,228,68,34,'#8a6a55');if(a!=='cushion')R(292,228,68,34,'#8a6a55');
+ if(a==='eyes'){R(160,305,190,18,'#0a0706');E(235,314,5,3,'#e8e6b0');E(256,314,5,3,'#e8e6b0')}
+ // side table, lamp, phone
+ R(52,270,64,8,'#4a3527');R(60,278,6,48,'#4a3527');R(102,278,6,48,'#4a3527');
+ R(68,238,4,32,'#999');g.fillStyle=a==='lamp'?'#4d4636':'#e8c978';g.beginPath();g.moveTo(52,240);g.lineTo(88,240);g.lineTo(80,210);g.lineTo(60,210);g.fill();
+ if(a!=='lamp'){const l=g.createRadialGradient(70,240,5,70,240,110);l.addColorStop(0,'#ffd98a44');l.addColorStop(1,'#ffd98a00');g.fillStyle=l;g.fillRect(0,130,200,220)}
+ R(86,258,28,12,'#111');if(a==='phone'){R(96,296,30,9,'#111');g.strokeStyle='#111';g.lineWidth=2;g.beginPath();g.moveTo(100,262);g.quadraticCurveTo(135,280,120,298);g.stroke()}else R(84,250,32,8,'#111');
+ // television
+ R(412,235,96,74,'#2a211b');R(420,243,66,54,'#7f9690');E(497,255,4,4,'#bbb');E(497,272,4,4,'#bbb');R(424,309,8,16,'#111');R(488,309,8,16,'#111');if(a==='tv')person(453,258,.75,'#111');
+ // rocking chair
+ const turned=a==='chair';g.strokeStyle='#8b6440';g.lineWidth=7;g.beginPath();g.arc(575,320,62,1.05,2.1);g.stroke();
+ if(turned){R(548,292,54,9,'#8b6440');R(592,230,9,110,'#8b6440');R(552,300,7,75,'#8b6440')}else{R(548,292,54,9,'#8b6440');R(548,230,9,110,'#8b6440');R(592,300,7,75,'#8b6440')}
+ if(a==='shadow'){g.globalAlpha=.7;E(300,392,20,12,'#000');g.beginPath();g.moveTo(286,388);g.lineTo(314,388);g.lineTo(352,326);g.lineTo(318,322);g.fillStyle='#000';g.fill();g.globalAlpha=1}
+ if(a==='words')T('STILL HERE',258,192,22,'#8e1f2c');
+ R(0,0,640,420,'#1c2a2233');T('CAM 04',18,30,18,'#eee');T(stamp,18,404,18,'#eee');T('● REC',560,30,18,'#e66');
+}
+let state='idle',current=null,tape=0,score=0,strikes=0,peeks=2,bag=[],last='OCT 17 1987  11:00 PM',peeking=false;
+function stampFor(n){return 'OCT 17 1987  11:'+String((n*7)%60).padStart(2,'0')+' PM'}
+function noise(){if($('plain').checked)return;for(let i=0;i<260;i++)R(Math.random()*640,Math.random()*420,2,2,'#ffffff22')}
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(still){$('plain').checked=true;document.body.classList.add('plain')}
+function draw(){room(peeking||state==='idle'||state==='study'?null:current,peeking?'ORIGINAL TAPE':last);noise()}
+setInterval(()=>{if(!still&&!$('plain').checked)draw()},200);
+function msg(m){$('msg').textContent=m}
+function show(){$('start').hidden=state==='play'||state==='study';$('ok').hidden=$('bad').hidden=state!=='play';$('peek').hidden=state!=='play';$('peek').disabled=!peeks;$('peeks').textContent=peeks;$('score').textContent=score;$('strikes').textContent=strikes;draw()}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function next(){tape++;last=stampFor(tape);
+ // About one tape in three is unchanged.
+ if(Math.random()<.33)current=null;else{if(!bag.length)bag=shuffle(Object.keys(ANOMALIES));current=bag.pop()}
+ state='play';peeking=false;show()}
+function begin(){tape=score=strikes=0;peeks=2;bag=[];current=null;state='study';last=stampFor(0);
+ msg('Study this room. This is how it should look. When you have it memorized, start the watch.');$('start').textContent='Start the watch';show();track('camera4_start')}
+function track(n){if(window.gtag)gtag('event',n)}
+$('start').onclick=()=>{if(state==='study'){msg('Is anything different from the original?');next()}else begin()};
+function answer(says){if(state!=='play'||peeking)return;const right=says===!!current;
+ const why=current?ANOMALIES[current]:'Nothing had changed.';
+ if(right){score++;tone(520)}else{strikes++;tone(110)}
+ const res=(right?'Correct. ':'Wrong. ')+why;
+ if(score>=8){state='end';msg(res+' You stopped the recording. The last frame shows your chair, empty. You made it out before midnight.');$('start').textContent='Watch again';track('camera4_win');show();return}
+ if(strikes>=3){state='end';msg(res+' The tape keeps rolling. Camera Four now shows someone at a desk, watching a screen. It is you.');$('start').textContent='Try again';show();return}
+ next();msg(res+' Next tape.')}
+$('ok').onclick=()=>answer(false);$('bad').onclick=()=>answer(true);
+$('peek').onclick=()=>{if(!peeks||peeking||state!=='play')return;peeks--;peeking=true;show();$('ok').disabled=$('bad').disabled=true;setTimeout(()=>{peeking=false;$('ok').disabled=$('bad').disabled=false;show()},4000)};
+$('plain').onchange=()=>{document.body.classList.toggle('plain',$('plain').checked);draw()};
+let audio=null,hum=null;
+function tone(f){if(!hum)return;const o=audio.createOscillator(),v=audio.createGain();o.frequency.value=f;v.gain.value=.08;o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.25)}
+$('sound').onclick=()=>{if(hum){hum.stop();hum=null}else{audio=audio||new AudioContext();audio.resume();hum=audio.createOscillator();const v=audio.createGain();hum.type='sawtooth';hum.frequency.value=58;v.gain.value=.015;hum.connect(v).connect(audio.destination);hum.start()}
+ $('sound').textContent='Sound: '+(hum?'On':'Off');$('sound').setAttribute('aria-pressed',!!hum)};
+msg('You have the night shift. Camera Four watches an empty house. Watch each tape and report anything that changed. Clear 8 before your third mistake.');
+show();
+</script></body></html>
