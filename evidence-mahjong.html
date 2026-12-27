@@ -12,11 +12,12 @@
 <p id="msg" aria-live="polite"></p>
 <div id="win"><h2 style="color:#842d43;margin:0">Case Closed</h2><p id="winText"></p><button id="again">Open a new case</button></div>
 <div id="wrap"><div id="board" role="grid" aria-label="Mahjong board"></div></div>
+<p style="text-align:center"><a href="evidence-kit.html">Print the Evidence Kit: markers, photo rulers and case file log →</a></p>
 <details><summary>Evidence key</summary><p id="key"></p></details>
 <footer>© 2026 The Unraveled Review · Unraveled Originals · All cases are fictional.</footer></main>
 <p id="privacy-note" style="margin:24px 0 0;padding:12px 16px;text-align:center;font:13px/1.5 Georgia,serif;color:#533a32">This site uses Google Analytics, which uses cookies to count visits and see which pages people use. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses this data</a></p>
 <script>
-const TYPES=[["🔍","Lens"],["👣","Footprint"],["🔑","Key"],["🧤","Glove"],["🩸","Blood"],["📷","Photo"],["🕯️","Candle"],["✉️","Letter"],["🕰️","Clock"],["💍","Ring"],["🧪","Sample"],["📼","Tape"],["🗝️","Old Key"],["🚬","Ashtray"],["☕","Coffee"],["📞","Phone"],["🧵","Thread"],["🗺️","Map"],["🔦","Flashlight"],["🚗","Getaway"],["🪪","ID Card"]];
+const TYPES=[["🔍","Lens"],["👣","Prints"],["🔑","Key"],["🧤","Glove"],["🩸","Blood"],["📷","Photo"],["🕯️","Candle"],["✉️","Letter"],["🕰️","Clock"],["💍","Ring"],["🧪","Sample"],["📼","Tape"],["🗝️","Old Key"],["🚬","Ashtray"],["☕","Coffee"],["📞","Phone"],["🧵","Thread"],["🗺️","Map"],["🔦","Torch"],["🚗","Getaway"],["🪪","ID Card"]];
 document.getElementById('key').textContent=TYPES.map(t=>t[0]+' '+t[1]).join(' · ');
 // layout: [x,y,z]
 const LAYOUT=[];
@@ -62,7 +63,14 @@ function check(){if(!live().length){done=true;clearInterval(timer);document.getE
   if(!moves().length)msg('No matches left. The trail went cold. Try Shuffle or Undo.')}
 document.getElementById('hint').onclick=()=>{const m=moves();if(!m.length){msg('No matches available. Try Shuffle.');return}sel=null;msg('Look at the highlighted evidence.');render(m[0])};
 document.getElementById('undo').onclick=()=>{const h=history.pop();if(!h){msg('Nothing to undo.');return}h.forEach(t=>t.gone=false);done=false;sel=null;msg('Evidence returned to the table.');render()};
-document.getElementById('shuffle').onclick=()=>{const L=live(),s=L.map(t=>t.s).sort(()=>Math.random()-.5);L.forEach((t,i)=>t.s=s[i]);sel=null;msg('The evidence was reshuffled.');render()};
+function reshuffle(){const L=live(),syms=[];const c={};L.forEach(t=>c[t.s]=(c[t.s]||0)+1);for(const k in c)for(let i=0;i<c[k]/2;i++)syms.push(+k);
+  for(let n=0;n<300;n++){let rest=L.slice(),pool=syms.slice().sort(()=>Math.random()-.5),plan=[];
+    while(rest.length){const fr=rest.filter(t=>freeIn(rest,t));if(fr.length<2)break;const a=fr.splice(Math.floor(Math.random()*fr.length),1)[0],b=fr[Math.floor(Math.random()*fr.length)],v=pool.pop();plan.push([a,v],[b,v]);rest=rest.filter(t=>t!==a&&t!==b)}
+    if(!rest.length){plan.forEach(([t,v])=>t.s=v);return true}}
+  return false}
+document.getElementById('shuffle').onclick=()=>{if(!live().length)return;sel=null;
+  if(!reshuffle()){history=[];live().forEach((t,i)=>{t.x=i%8;t.y=Math.floor(i/8);t.z=0});reshuffle()}
+  msg('The evidence was reshuffled.');render()};
 document.getElementById('restart').onclick=()=>newGame(seed);
 document.getElementById('newg').onclick=()=>newGame();document.getElementById('again').onclick=()=>newGame();
 addEventListener('resize',()=>render());
