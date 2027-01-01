@@ -1,9 +1,5 @@
 <!doctype html>
-<!-- Google Analytics -->
-<!-- Owner opt-out: open any page with ?notrack=1 to stop counting this browser (?notrack=0 undoes it) -->
-<script>try{var m=location.search.match(/[?&]notrack=([01])/);if(m){m[1]==='1'?localStorage.setItem('ur-notrack','1'):localStorage.removeItem('ur-notrack');addEventListener('DOMContentLoaded',function(){var n=document.createElement('p');n.textContent=m[1]==='1'?'Your visits from this browser are no longer counted.':'Your visits from this browser are counted again.';n.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;margin:0;padding:14px;text-align:center;background:#842d43;color:#fff;border-radius:8px;font:16px Georgia,serif';document.body.appendChild(n)})}if(localStorage.getItem('ur-notrack'))window['ga-disable-G-FM31FSY80T']=true}catch(e){}</script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-FM31FSY80T"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-FM31FSY80T');</script>
+<script src="analytics.js?v=1" data-game="after_hours"></script>
 
 <html lang="en">
 <meta charset="utf-8">
@@ -56,7 +52,7 @@ function progress(message=''){
 }
 function render(index){
  clearTimeout(hintTimer);
- active=index;found=new Set();
+ active=index;found=new Set();window.UAA?.prepare({level:active+1,game_mode:hiddenMode?"hidden_objects":"spot_difference"});
  const room=rooms[index];
  items=hiddenMode?room.objects:room.differences;
  markers=items.map(()=>[]);
@@ -100,8 +96,8 @@ function render(index){
  progress();
 }
 function select(index,label){
- if(found.has(index))return;
- found.add(index);
+ if(found.has(index))return;window.UAA?.touch({level:active+1,game_mode:hiddenMode?"hidden_objects":"spot_difference"});
+ found.add(index);if(found.size===items.length)window.UAA?.complete({level:active+1,game_mode:hiddenMode?"hidden_objects":"spot_difference"});
  for(const marker of markers[index]){
   marker.classList.remove('hinted');marker.classList.add('found');
   marker.setAttribute('aria-label',label+', found');
@@ -113,7 +109,7 @@ el('hint').onclick=()=>{
  clearTimeout(hintTimer);
  for(const button of pair.querySelectorAll('.hinted'))button.classList.remove('hinted');
  const index=items.findIndex((_,i)=>!found.has(i));
- if(index<0)return;
+ if(index<0)return;window.UAA?.hint({...{level:active+1,game_mode:hiddenMode?"hidden_objects":"spot_difference"},hint_kind:"manual"});
  for(const marker of markers[index])marker.classList.add('hinted');
  progress('Look inside the highlighted area.');
  hintTimer=setTimeout(()=>markers[index].forEach(marker=>marker.classList.remove('hinted')),4500);
@@ -127,4 +123,4 @@ setMode(true);
 </script>
 </html>
 
-<p id="privacy-note" style="flex-basis:100%;width:100%;grid-column:1/-1;box-sizing:border-box;margin:24px 0 0;padding:12px 16px;text-align:center;font:13px/1.5 Georgia,serif;background:#f5e9d6;color:#533a32">This site uses Google Analytics, which uses cookies to count visits and see which pages people use. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener" style="display:inline;width:auto;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;font:inherit;color:#6b1f2a;text-decoration:underline">How Google uses this data</a></p>
+<p id="privacy-note" style="flex-basis:100%;width:100%;grid-column:1/-1;box-sizing:border-box;margin:24px 0 0;padding:12px 16px;text-align:center;font:13px/1.5 Georgia,serif;background:#f5e9d6;color:#533a32">Optional Google Analytics cookies count visits and gameplay events when you allow statistics. Change your choice with Gameplay stats. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener" style="display:inline;width:auto;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;font:inherit;color:#6b1f2a;text-decoration:underline">How Google uses this data</a></p>

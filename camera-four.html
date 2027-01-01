@@ -1,9 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Camera Four · The Unraveled Review</title>
-<!-- Owner opt-out: open any page with ?notrack=1 to stop counting this browser (?notrack=0 undoes it) -->
-<script>try{var m=location.search.match(/[?&]notrack=([01])/);if(m){m[1]==='1'?localStorage.setItem('ur-notrack','1'):localStorage.removeItem('ur-notrack');addEventListener('DOMContentLoaded',function(){var n=document.createElement('p');n.textContent=m[1]==='1'?'Your visits from this browser are no longer counted.':'Your visits from this browser are counted again.';n.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:99;margin:0;padding:14px;text-align:center;background:#842d43;color:#fff;border-radius:8px;font:16px Georgia,serif';document.body.appendChild(n)})}if(localStorage.getItem('ur-notrack'))window['ga-disable-G-FM31FSY80T']=true}catch(e){}</script>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-FM31FSY80T"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-FM31FSY80T');</script>
+<script src="analytics.js?v=1" data-game="camera4"></script>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#121416;color:#d8d2c4;font:16px/1.5 Georgia,serif}main{max-width:760px;margin:auto;padding:14px;text-align:center}a{color:#e7a3ad}nav a{display:inline-block;margin:6px 10px}
 h1{font:bold clamp(30px,8vw,52px) 'Courier New',monospace;letter-spacing:.12em;margin:6px 0;color:#eee;text-shadow:2px 0 #a3324a,-2px 0 #2f7f8a}
@@ -25,7 +22,7 @@ button.big{flex:1;min-width:150px}button#bad{background:#6b1f2a}button:focus-vis
 <label><input type="checkbox" id="plain"> Turn off scanlines and static</label>
 <p style="font-size:14px">Unsettling, with no jump scares, flashing or gore. Sound is optional.</p>
 </main>
-<p id="privacy-note" style="margin:24px 0 0;padding:12px 16px;text-align:center;font:13px/1.5 Georgia,serif;color:#533a32">This site uses Google Analytics, which uses cookies to count visits and see which pages people use. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses this data</a></p>
+<p id="privacy-note" style="margin:24px 0 0;padding:12px 16px;text-align:center;font:13px/1.5 Georgia,serif;color:#533a32">Optional Google Analytics cookies count visits and gameplay events when you allow statistics. Change your choice with Gameplay stats. <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses this data</a></p>
 <script>
 const $=id=>document.getElementById(id),c=$('c'),g=c.getContext('2d');
 // Each anomaly is one visible change to the room.
@@ -97,18 +94,18 @@ function next(){tape++;last=stampFor(tape);
  if(Math.random()<.33)current=null;else{if(!bag.length)bag=shuffle(Object.keys(ANOMALIES));current=bag.pop()}
  state='play';peeking=false;show()}
 function begin(){tape=score=strikes=0;peeks=2;bag=[];current=null;state='study';last=stampFor(0);
- msg('Study this room. This is how it should look. When you have it memorized, start the watch.');$('start').textContent='Start the watch';show();track('camera4_start')}
+ msg('Study this room. This is how it should look. When you have it memorized, start the watch.');$('start').textContent='Start the watch';show();window.UAA?.start()}
 function track(n){if(window.gtag)gtag('event',n)}
 $('start').onclick=()=>{if(state==='study'){msg('Is anything different from the original?');next()}else begin()};
 function answer(says){if(state!=='play'||peeking)return;const right=says===!!current;
  const why=current?ANOMALIES[current]:'Nothing had changed.';
  if(right){score++;tone(520)}else{strikes++;tone(220)}
  const res=(right?'Correct. ':'Wrong. ')+why;
- if(score>=8){state='end';msg(res+' You stopped the recording. The last frame shows your chair, empty. You made it out before midnight.');$('start').textContent='Watch again';track('camera4_win');show();return}
- if(strikes>=3){state='end';msg(res+' The tape keeps rolling. Camera Four now shows someone at a desk, watching a screen. It is you.');$('start').textContent='Try again';show();return}
+ if(score>=8){state='end';msg(res+' You stopped the recording. The last frame shows your chair, empty. You made it out before midnight.');$('start').textContent='Watch again';window.UAA?.complete({result:'win'},'win');show();return}
+ if(strikes>=3){window.UAA?.event('loss',{result:'loss',score});state='end';msg(res+' The tape keeps rolling. Camera Four now shows someone at a desk, watching a screen. It is you.');$('start').textContent='Try again';show();return}
  next();msg(res+' Next tape.')}
 $('ok').onclick=()=>answer(false);$('bad').onclick=()=>answer(true);
-$('peek').onclick=()=>{if(!peeks||peeking||state!=='play')return;peeks--;peeking=true;show();$('ok').disabled=$('bad').disabled=true;setTimeout(()=>{peeking=false;$('ok').disabled=$('bad').disabled=false;show()},4000)};
+$('peek').onclick=()=>{if(!peeks||peeking||state!=='play')return;peeks--;window.UAA?.hint({hint_kind:'peek'});peeking=true;show();$('ok').disabled=$('bad').disabled=true;setTimeout(()=>{peeking=false;$('ok').disabled=$('bad').disabled=false;show()},4000)};
 $('plain').onchange=()=>{document.body.classList.toggle('plain',$('plain').checked);draw()};
 let audio=null,hum=null;
 function tone(f){if(!hum)return;const o=audio.createOscillator(),v=audio.createGain();o.type='square';o.frequency.value=f;v.gain.value=.15;o.connect(v).connect(audio.destination);o.start();o.stop(audio.currentTime+.35)}
